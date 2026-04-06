@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Authentic India Tours</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{background:#f4f6f9;}
+
+header{
+  background:#ff6f61;
+  color:white;
+  padding:20px;
+  text-align:center;
+}
+
+.container{
+  display:flex;
+  gap:20px;
+  padding:20px;
+}
+
+.main{flex:2;}
+
+.cart{
+  flex:1;
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.food-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:10px;
+  margin-top:10px;
+}
+
+.food-item{
+  border:1px solid #ddd;
+  padding:10px;
+  border-radius:8px;
+  cursor:pointer;
+  text-align:center;
+}
+
+.food-item.selected{
+  background:#ff6f61;
+  color:white;
+}
+
+input,select{
+  padding:10px;
+  margin:10px 0;
+  width:100%;
+}
+
+.btn{
+  background:#ff6f61;
+  color:white;
+  padding:10px;
+  border:none;
+  width:100%;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+.cart li{
+  margin:10px 0;
+  font-size:14px;
+}
+
+.total{
+  font-weight:bold;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Explore India Like a Local</h1>
+</header>
+
+<div class="container">
+
+<div class="main">
+
+<div class="card">
+<h2>Book Experience</h2>
+
+<input type="text" id="name" placeholder="Your Name">
+
+<select id="experience">
+  <option value="2800">Food Trails 🍴</option>
+  <option value="3000">Cultural Workshops 🎨</option>
+  <option value="3200">Festivals 🎉</option>
+  <option value="3500">Hidden Destinations 🌄</option>
+</select>
+
+<input type="number" id="quantity" value="1" min="1">
+
+<div id="optionsContainer">
+
+<div class="option-group" id="foodOptions">
+  <h3>🍴 Food Menu</h3>
+  <div class="food-grid">
+    <div class="food-item" data-price="200">Biryani ₹200</div>
+    <div class="food-item" data-price="150">Dosa ₹150</div>
+    <div class="food-item" data-price="120">Idli ₹120</div>
+  </div>
+</div>
+
+<div class="option-group" id="workshopOptions" style="display:none;">
+  <h3>🎨 Workshops</h3>
+  <div class="food-grid">
+    <div class="food-item" data-price="500">Pottery ₹500</div>
+    <div class="food-item" data-price="600">Painting ₹600</div>
+    <div class="food-item" data-price="700">Handloom ₹700</div>
+  </div>
+</div>
+
+<div class="option-group" id="festivalOptions" style="display:none;">
+  <h3>🎉 Festivals</h3>
+  <div class="food-grid">
+    <div class="food-item" data-price="400">Holi ₹400</div>
+    <div class="food-item" data-price="500">Diwali ₹500</div>
+    <div class="food-item" data-price="450">Sankranti ₹450</div>
+  </div>
+</div>
+
+<div class="option-group" id="destinationOptions" style="display:none;">
+  <h3>🌄 Choose Destinations</h3>
+  <div class="food-grid">
+    <div class="food-item" data-price="1500">Araku Valley ₹1500</div>
+    <div class="food-item" data-price="2000">Coorg ₹2000</div>
+    <div class="food-item" data-price="2500">Spiti Valley ₹2500</div>
+  </div>
+</div>
+
+</div>
+
+<p id="price">Total: ₹2800</p>
+
+<button class="btn" onclick="addToCart()">Add to Cart</button>
+
+</div>
+
+</div>
+
+<div class="cart">
+<h3>Your Cart 🛒</h3>
+<ul id="cartItems"></ul>
+<p class="total" id="cartTotal">Total: ₹0</p>
+
+<button class="btn" onclick="confirmBooking()">Confirm Booking</button>
+</div>
+
+</div>
+
+<script>
+
+// LOGIN
+if(!localStorage.getItem("user")){
+  let name=prompt("Enter your name");
+  let email=prompt("Enter your email");
+  localStorage.setItem("user",JSON.stringify({name,email}));
+}
+
+// ELEMENTS
+const exp=document.getElementById("experience");
+const qty=document.getElementById("quantity");
+const price=document.getElementById("price");
+
+// MULTI SELECT
+document.querySelectorAll(".food-item").forEach(item=>{
+  item.onclick=()=>{
+    item.classList.toggle("selected");
+    updatePrice();
+  };
+});
+
+// SWITCH OPTIONS
+exp.onchange=()=>{
+  document.querySelectorAll(".option-group").forEach(g=>g.style.display="none");
+
+  if(exp.value=="2800") document.getElementById("foodOptions").style.display="block";
+  else if(exp.value=="3000") document.getElementById("workshopOptions").style.display="block";
+  else if(exp.value=="3200") document.getElementById("festivalOptions").style.display="block";
+  else document.getElementById("destinationOptions").style.display="block";
+
+  updatePrice();
+};
+
+// PRICE
+function updatePrice(){
+  let total=Number(exp.value)*Number(qty.value);
+
+  document.querySelectorAll(".food-item.selected").forEach(i=>{
+    total+=Number(i.dataset.price);
+  });
+
+  price.innerText="Total: ₹"+total;
+}
+
+qty.oninput=updatePrice;
+
+// CART
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+
+function addToCart(){
+  let total=Number(exp.value)*Number(qty.value);
+  let selectedItems=[];
+
+  document.querySelectorAll(".food-item.selected").forEach(i=>{
+    selectedItems.push(i.innerText);
+    total+=Number(i.dataset.price);
+  });
+
+  cart.push({
+    name:exp.options[exp.selectedIndex].text,
+    qty:qty.value,
+    items:selectedItems,
+    total:total
+  });
+
+  updateCart();
+}
+
+// UPDATE CART
+function updateCart(){
+  let list=document.getElementById("cartItems");
+  let total=0;
+  list.innerHTML="";
+
+  cart.forEach((i,index)=>{
+    total+=i.total;
+
+    let li=document.createElement("li");
+    li.innerText=`${i.name} x${i.qty}`;
+
+    if(i.items.length>0){
+      li.innerText+=` | ${i.items.join(", ")}`;
+    }
+
+    li.innerText+=` = ₹${i.total}`;
+
+    let btn=document.createElement("button");
+    btn.innerText="❌";
+    btn.onclick=()=>{cart.splice(index,1);updateCart();};
+
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+
+  document.getElementById("cartTotal").innerText="Total: ₹"+total;
+  localStorage.setItem("cart",JSON.stringify(cart));
+}
+
+// FINAL BOOKING (UPDATED)
+async function confirmBooking(){
+
+  console.log("Button clicked");
+
+  let user = JSON.parse(localStorage.getItem("user"));
+
+  if(cart.length === 0){
+    alert("⚠️ Cart is empty!");
+    return;
+  }
+
+  let total = cart.reduce((sum,i)=>sum+i.total,0);
+
+  try {
+    console.log("Sending request to backend...");
+
+    const response = await fetch("http://localhost:8084/api/booking", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+     body: JSON.stringify({
+  name: user.name,
+  email: user.email,
+  items: cart,   ✅
+  total: total
+})
+      })
+    });
+
+    console.log("Response received");
+
+    const result = await response.text();
+
+    alert(result);
+
+    cart = [];
+    updateCart();
+
+  } catch (error) {
+    console.log("Error:", error);
+    alert("❌ Cannot connect to backend!");
+  }
+}
+// INIT
+updateCart();
+
+</script>
+
+</body>
+</html>
